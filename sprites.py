@@ -4,6 +4,7 @@ from pygame.sprite import Sprite
 from utils import *
 from random import randint
 from os import path
+import random
 
 vec = pg.math.Vector2
 
@@ -117,12 +118,12 @@ class Player(Sprite):
 
     def shoot_ball(self):
         if self.held_ball:
-            self.held_ball_held = False
+            self.held_ball.held = False
             if self.direction == -1:
                 self.held_ball.velocity = vec(-100,100) 
             else:
                 self.held_ball.velocity = vec(100,100)
-            self.held_ball = None
+
 
     def animate(self):
         # use the time element to get now
@@ -211,7 +212,7 @@ class Player(Sprite):
         self.rect.center = self.hit_rect.center
         self.pickup_ball()
         if self.held_ball:
-            self.held_ball.pos = vec(self.pos.x + self.direction*TILESIZE, self.pos.y) #sets the ball's position to the player's position + whatever direction the player is facing plus a little more so the ball is infront of the player, this is to show that the player is in possession of the ball
+            self.held_ball.pos = vec(self.pos.x + self.direction*TILESIZE, self.pos.y + TILESIZE *0.3) #sets the ball's position to the player's position + whatever direction the player is facing plus a little more so the ball is infront of the player, this is to show that the player is in possession of the ball
             self.held_ball.rect.center = self.held_ball.pos
         
         
@@ -391,7 +392,9 @@ class Soccerball(Sprite):
 
     def update(self):
         if not self.held:   
-            self.vel = vec(0,BALL_GRAV)
+            # self.vel = vec(0,BALL_GRAV)
+            self.vel.y += BALL_GRAV
+            self.vel.x = 0
             self.rect.center = self.pos
             self.pos += self.vel * self.game.dt
             self.hit_rect.centerx = self.pos.x
