@@ -66,7 +66,7 @@ class Player(Sprite):
         self.cofric = -0.05
         self.jumping = False # makes sure character doesn't start jumping/is constantly jumping
         self.held_ball = None # checks if the player is holding the ball, uses None because it stands for what object the player is holding, not whether it is holding the object or not
-        
+        self.direction = 1
 
     def pickup_ball(self):
         if not self.held_ball: 
@@ -120,9 +120,11 @@ class Player(Sprite):
         if self.held_ball:
             self.held_ball.held = False
             if self.direction == -1:
-                self.held_ball.velocity = vec(-100,100) 
+                self.held_ball.vel = vec(-100,100) 
             else:
-                self.held_ball.velocity = vec(100,100)
+                self.held_ball.vel = vec(100,100)
+
+            self.held_ball = None
 
 
     def animate(self):
@@ -394,7 +396,6 @@ class Soccerball(Sprite):
         if not self.held:   
             # self.vel = vec(0,BALL_GRAV)
             self.vel.y += BALL_GRAV
-            self.vel.x = 0
             self.rect.center = self.pos
             self.pos += self.vel * self.game.dt
             self.hit_rect.centerx = self.pos.x
