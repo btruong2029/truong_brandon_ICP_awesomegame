@@ -5,6 +5,7 @@ from utils import *
 from random import randint
 from os import path
 import random
+import time
 
 vec = pg.math.Vector2
 
@@ -67,9 +68,11 @@ class Player(Sprite):
         self.jumping = False # makes sure character doesn't start jumping/is constantly jumping
         self.held_ball = None # checks if the player is holding the ball, uses None because it stands for what object the player is holding, not whether it is holding the object or not
         self.direction = 1
+        self.can_pickup = True
+        self.pickup_cooldown = 0
 
     def pickup_ball(self):
-        if not self.held_ball: 
+        if not self.held_ball and self.can_pickup: 
             hits = pg.sprite.spritecollide(self, self.game.all_balls, False) 
             if hits:
                 print("collide")
@@ -118,14 +121,17 @@ class Player(Sprite):
 
     def shoot_ball(self):
         if self.held_ball:
+            shoot_delay = pg.time.get_ticks() + 1000
             self.held_ball.held = False
+            self.can_pickup = False
+            self.pickup_cooldown = shoot_delay
             if self.direction == -1:
-                self.held_ball.vel = vec(-100,100) 
+                self.held_ball.vel = vec(-100,-500) 
             else:
-                self.held_ball.vel = vec(100,100)
-
+                self.held_ball.vel = vec(100,-500)
             self.held_ball = None
 
+        
 
     def animate(self):
         # use the time element to get now
@@ -214,9 +220,11 @@ class Player(Sprite):
         self.rect.center = self.hit_rect.center
         self.pickup_ball()
         if self.held_ball:
-            self.held_ball.pos = vec(self.pos.x + self.direction*TILESIZE, self.pos.y + TILESIZE *0.3) #sets the ball's position to the player's position + whatever direction the player is facing plus a little more so the ball is infront of the player, this is to show that the player is in possession of the ball
+            self.held_ball.pos = vec(self.pos.x + self.direction*TILESIZE, self.pos.y + TILESIZE * 0.2) #sets the ball's position to the player's position + whatever direction the player is facing plus a little more so the ball is infront of the player, this is to show that the player is in possession of the ball
             self.held_ball.rect.center = self.held_ball.pos
-        
+        if not self.can_pickup:
+            if pg.time.get_ticks () >= self.pickup_cooldown:
+                self.can_pickup = True
         
 
 
