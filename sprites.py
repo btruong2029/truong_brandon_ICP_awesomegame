@@ -582,14 +582,7 @@ class Soccerball(Sprite):
         self.dir = "none"
         self.last_update = 0
         self.current_frame = 0
-
-    def goal_collision(self):
-        hits = pg.sprite.spritecollide(self, self.all_goalboxes, False)
-        if hits:
-            print("GOALAZO!")
-            self.coins += 1
-            for i in range(100):
-                Particle(self.game, hits[0].pos.x, hits[0].pos.y)
+        self.goals = 0
             
     def animate(self):
             # use the time element to get now
@@ -642,7 +635,6 @@ class Soccerball(Sprite):
         if not self.held:   
             # self.vel = vec(0,BALL_GRAV)
             self.vel.y += BALL_GRAV
-            
             self.rect.center = self.pos
             self.pos += self.vel * self.game.dt
             self.hit_rect.centerx = self.pos.x
@@ -650,6 +642,12 @@ class Soccerball(Sprite):
             self.hit_rect.centery = self.pos.y
             collide_with_walls(self, self.game.all_walls, 'y')
             self.rect.center = self.hit_rect.center
+        hits = pg.sprite.spritecollide(self, self.game.all_goalboxes, False)
+        if hits:
+            print("GOALAZO!")
+            self.game.score += 1
+            for i in range(100):
+                Particle(self.game, hits[0].rect.centerx, hits[0].rect.centery)
 
 class Goalbox(Sprite):
     def __init__(self, game, x, y):
@@ -658,6 +656,22 @@ class Goalbox(Sprite):
             self.game = game
             self.spritesheet = Spritesheet(path.join(self.game.img_dir, "spritesheet.png"))
             self.image = self.spritesheet.get_image(TILESIZE*72,0,TILESIZE, TILESIZE)
+            self.image = pg.transform.scale(self.image, (TILESIZE*3,TILESIZE*3.2))
+            self.rect = self.image.get_rect()
+            self.vx, self.vy = 0,0
+            self.x = x*TILESIZE
+            self.y = y*TILESIZE
+            self.rect.x = self.x
+            self.rect.y = self.y
+            self.hit_rect = GOAL_HIT_RECT
+
+class Goalbox2(Sprite):
+    def __init__(self, game, x, y):
+            self.groups = game.all_sprites, game.all_goalboxes
+            Sprite.__init__(self, self.groups)
+            self.game = game
+            self.spritesheet = Spritesheet(path.join(self.game.img_dir, "spritesheet.png"))
+            self.image = self.spritesheet.get_image(TILESIZE*73,0,TILESIZE, TILESIZE)
             self.image = pg.transform.scale(self.image, (TILESIZE*3,TILESIZE*3.2))
             self.rect = self.image.get_rect()
             self.vx, self.vy = 0,0

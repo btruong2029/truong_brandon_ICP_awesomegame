@@ -102,6 +102,10 @@ class Game: #initializing class Game
             for col, tile in enumerate(tiles):
                 if tile == "2":
                     PlayerTwo(self, col, row)             
+        for row, tiles in enumerate(self.map.data):
+            for col, tile in enumerate(tiles):
+                if tile == "L":
+                    Goalbox2(self, col, row)  
 
         # adds looping audio                    
         pg.mixer.music.load(path.join(self.snd_dir, "Intro Theme.mp3"))
@@ -130,8 +134,8 @@ class Game: #initializing class Game
         self.all_sprites.draw(self.screen) #everything will be drawn on the screen
         # adds fps text and coin collection text
         self.draw_text("FPS:" + str(floor(1/self.dt)), 24, WHITE, WIDTH/2, HEIGHT/4) 
-        self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7)
-        self.draw_text("High score: " + str(self.high_score), 24, WHITE, WIDTH/2, HEIGHT/12)
+        # self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7)
+        # self.draw_text("High score: " + str(self.high_score), 24, WHITE, WIDTH/2, HEIGHT/12)
         self.draw_text("Score: " + str(self.score), 24, WHITE, WIDTH/2, HEIGHT/9.5)
         pg.display.flip()
 
