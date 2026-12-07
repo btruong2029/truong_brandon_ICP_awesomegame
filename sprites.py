@@ -75,7 +75,6 @@ class Player(Sprite):
         if not self.held_ball and self.can_pickup: 
             hits = pg.sprite.spritecollide(self, self.game.all_balls, False) 
             if hits:
-                print("collide")
                 self.held_ball = hits[0] #hits[0] stands for the first object it picks up, or the ball, so held_ball is set to the ball itself
                 self.held_ball.held = True #ball.held is for if the ball is held or not
 
@@ -85,14 +84,14 @@ class Player(Sprite):
         # self.vel = vec(0,0)
         self.dir = "none" 
         keys = pg.key.get_pressed()
-        if keys[pg.K_LEFT] or keys[pg.K_a]: 
+        if keys[pg.K_a]: 
             self.acc.x = -PLAYER_SPEED 
             self.dir = "left"
-        if keys[pg.K_RIGHT] or keys[pg.K_d]:
+        if keys[pg.K_d]:
             # self.vel.x = PLAYER_SPEED
             self.acc.x = PLAYER_SPEED
             self.dir = "right"
-        if keys[pg.K_SPACE]:
+        if keys[pg.K_w]:
             self.jump()
         if keys[pg.K_e]:
             self.shoot_ball()
@@ -228,7 +227,191 @@ class Player(Sprite):
             if pg.time.get_ticks () >= self.pickup_cooldown:
                 self.can_pickup = True
         
+class PlayerTwo(Sprite):
+    def __init__(self, game, x, y):
+        self.groups = game.all_sprites
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "spritesheet.png")) # acesses spritesheet/map so we can get player image
+        self.load_images()
+        self.current_frame = None
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.image = self.spritesheet.get_image(32,0,TILESIZE, TILESIZE)
+        self.image = pg.transform.scale(self.image, (TILESIZE*2,TILESIZE*2))
+        self.rect = self.image.get_rect()
+        self.hit_rect = PLAYER_HIT_RECT
+        self.vel = vec(0,0)
+        self.acc = vec(0,0)
+        self.pos = vec(x*TILESIZE,y*TILESIZE)
+        # animation stuff
+        self.last_update = 0
+        self.current_frame = 0
+        self.dir = "none"
+        print('player instantiated')
+        print(self.pos)
+        self.coins = 0 # Coin counter variable
+        self.cofric = -0.05
+        self.jumping = False # makes sure character doesn't start jumping/is constantly jumping
+        self.held_ball = None # checks if the player is holding the ball, uses None because it stands for what object the player is holding, not whether it is holding the object or not
+        self.direction = 1
+        self.can_pickup = True
+        self.pickup_cooldown = 0
 
+    def pickup_ball(self):
+        if not self.held_ball and self.can_pickup: 
+            hits = pg.sprite.spritecollide(self, self.game.all_balls, False) 
+            if hits:
+                self.held_ball = hits[0] #hits[0] stands for the first object it picks up, or the ball, so held_ball is set to the ball itself
+                self.held_ball.held = True #ball.held is for if the ball is held or not
+
+
+# creates function for key presses so that the player can move. Up is negative player speed because 0,0 on the code is in the bottom left corner, so negative speed would make it go up.
+    def get_keys(self):
+        # self.vel = vec(0,0)
+        self.dir = "none" 
+        keys = pg.key.get_pressed()
+        if keys[pg.K_LEFT]: 
+            self.acc.x = -PLAYER_SPEED 
+            self.dir = "left"
+        if keys[pg.K_RIGHT]:
+            # self.vel.x = PLAYER_SPEED
+            self.acc.x = PLAYER_SPEED
+            self.dir = "right"
+        if keys[pg.K_UP]:
+            self.jump()
+        if keys[pg.K_SLASH]:
+            self.shoot_ball()
+            
+        # check to see if player is moving diagonal, and slows down the player so it doesnt move faster than it is supposed to
+        # if self.vel.x != 0 and self.vel.y != 0:
+        #     self.vel *= 0.7071
+        if self.vel.x != 0 and self.vel.y != 0:
+            self.vel *= 0.7071
+    def jump (self):
+        # jump only if standing on a platform
+        self.rect.y += 2
+        hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
+        self.rect.y -= 2
+        if hits and not self.jumping:
+            self.game.jump_snd.play()
+            self.jumping = True
+            self.vel.y = -PLAYER_JUMP
+
+
+    def is_jumping(self):
+        if self.vel.y > 0:
+            hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
+            if hits:
+                self.jumping = False
+
+    def shoot_ball(self):
+        if self.held_ball:
+            shoot_delay = pg.time.get_ticks() + 1000
+            self.held_ball.held = False
+            self.can_pickup = False
+            self.pickup_cooldown = shoot_delay
+            if self.direction == -1:
+                self.held_ball.vel = vec(-800,-500) 
+            else:
+                self.held_ball.vel = vec(800,-500)
+            self.held_ball = None
+
+        
+
+    def animate(self):
+        # use the time element to get now
+        now = pg.time.get_ticks()
+        if self.dir == "none":
+            if now - self.last_update > 100:
+                self.last_update = now
+                self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
+                bottom = self.rect.bottom
+                self.image = self.idle_frames[self.current_frame]
+                self.rect = self.image.get_rect()
+                self.rect.bottom = bottom
+                if self.direction == 1:
+                     self.image = pg.transform.flip(self.image, True, False)
+        elif self.dir == "left":
+            if now - self.last_update > 1:
+                self.last_update = now
+                self.current_frame = (self.current_frame + 1) % len(self.run_frames)
+                bottom = self.rect.bottom
+                self.image = self.run_frames[self.current_frame]
+                self.rect = self.image.get_rect()
+                self.rect.bottom = bottom
+                self.direction = -1
+        elif self.dir == "right":
+            if now - self.last_update > 1:
+                self.last_update = now
+                self.current_frame = (self.current_frame + 1) % len(self.run_frames)
+                bottom = self.rect.bottom
+                self.image = self.run_frames[self.current_frame]
+                self.rect = self.image.get_rect()
+                self.rect.bottom = bottom
+                new_image = pg.transform.flip(self.image, True, False)
+                self.image = new_image
+                self.direction = 1
+
+    def load_images(self): #images loaded by taking the pixel location of the image and multiplying it by tile size because it is  (however many images there are) * 32, by 32
+            # if self.direction == -1:
+            #     self.idle_frames = [self.spritesheet.get_image(TILESIZE*0,0, TILESIZE, TILESIZE)]
+            # else:
+            #     self.idle_frames = [self.spritesheet.get_image(TILESIZE*15,0, TILESIZE, TILESIZE)]
+            self.idle_frames = [pg.transform.scale(self.spritesheet.get_image(TILESIZE*32,0, TILESIZE, TILESIZE),(TILESIZE*1.5,TILESIZE*1.5))]
+            self.run_frames = [pg.transform.scale(self.spritesheet.get_image(TILESIZE*33,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
+            pg.transform.scale(self.spritesheet.get_image(TILESIZE*34,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
+            pg.transform.scale(self.spritesheet.get_image(TILESIZE*35,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
+            pg.transform.scale(self.spritesheet.get_image(TILESIZE*36,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
+            pg.transform.scale(self.spritesheet.get_image(TILESIZE*37,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
+            pg.transform.scale(self.spritesheet.get_image(TILESIZE*38,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
+            pg.transform.scale(self.spritesheet.get_image(TILESIZE*39,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
+            pg.transform.scale(self.spritesheet.get_image(TILESIZE*40,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
+            pg.transform.scale(self.spritesheet.get_image(TILESIZE*41,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
+            pg.transform.scale(self.spritesheet.get_image(TILESIZE*42,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
+            pg.transform.scale(self.spritesheet.get_image(TILESIZE*43,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
+            pg.transform.scale(self.spritesheet.get_image(TILESIZE*44,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
+            pg.transform.scale(self.spritesheet.get_image(TILESIZE*45,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
+            pg.transform.scale(self.spritesheet.get_image(TILESIZE*46,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5))
+            ]
+                            
+    def update(self):
+        # self.acc = vec(0,0)
+        # self.get_keys()
+        self.animate()
+        self.is_jumping()
+        self.acc = vec(0,PLAYER_GRAV) #Player has gravity pushed upon it at all times
+        self.get_keys()
+        self.acc. x += self.vel.x * PLAYER_FRICTION 
+        self.acc. y += self.vel.y * PLAYER_FRICTION
+        self.vel += self.acc
+        if abs(self.vel.x) <0.1:
+            self.vel.x = 0
+        if abs(self.vel.y) <0.1:
+            self.vel.y = 0
+        # self.rect.center = self.pos
+        self.pos += self.vel + 0.5 * self.acc
+        hits = pg.sprite.spritecollide(self, self.game.all_balls, False)
+        # if hits:
+        #     for i in range(100):
+        #         Particle(self.game, hits[0].pos.x, hits[0].pos.y) #Hits[0] is where the player first hits the coin, so the particles spawn where it first hits
+            # when picking up the coin, it adds to the coin counter and plays the pickup audio
+            # self.coins += 1
+            # self.game.pickup_snd.play()
+            # self.game.score += 1
+        # self.pos += self.vel * self.game.dt
+        self.hit_rect.centerx = self.pos.x
+        collide_with_walls(self, self.game.all_walls, 'x')
+        self.hit_rect.centery = self.pos.y
+        if collide_with_walls(self, self.game.all_walls, 'y'):
+            self.jumping = False
+        self.rect.center = self.hit_rect.center
+        self.pickup_ball()
+        if self.held_ball:
+            self.held_ball.pos = vec(self.pos.x + self.direction*TILESIZE, self.pos.y + TILESIZE * 0.2) #sets the ball's position to the player's position + whatever direction the player is facing plus a little more so the ball is infront of the player, this is to show that the player is in possession of the ball
+            self.held_ball.rect.center = self.held_ball.pos
+        if not self.can_pickup:
+            if pg.time.get_ticks () >= self.pickup_cooldown:
+                self.can_pickup = True
 
 class Wall(Sprite):
     def __init__(self, game, x, y):
@@ -397,12 +580,65 @@ class Soccerball(Sprite):
         self.hit_rect = BALL_HIT_RECT
         self.held = False
         self.dir = "none"
+        self.last_update = 0
+        self.current_frame = 0
+
+    def goal_collision(self):
+        hits = pg.sprite.spritecollide(self, self.all_goalboxes, False)
+        if hits:
+            print("GOALAZO!")
+            self.coins += 1
+            for i in range(100):
+                Particle(self.game, hits[0].pos.x, hits[0].pos.y)
+            
+    def animate(self):
+            # use the time element to get now
+            now = pg.time.get_ticks()
+            if self.dir == "none":
+                if now - self.last_update > 100:
+                    self.last_update = now
+                    self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
+                    bottom = self.rect.bottom
+                    self.image = self.idle_frames[self.current_frame]
+                    self.rect = self.image.get_rect()
+                    self.rect.bottom = bottom
+                    
+                    
+            elif self.dir == "left":
+                if now - self.last_update > 100:
+                    self.last_update = now
+                    self.current_frame = (self.current_frame + 1) % len(self.run_frames)
+                    bottom = self.rect.bottom
+                    self.image = self.run_frames[self.current_frame]
+                    self.rect = self.image.get_rect()
+                    self.rect.bottom = bottom
+                    self.direction = -1
+                    
+            elif self.dir == "right":
+                if now - self.last_update > 100:
+                    self.last_update = now
+                    self.current_frame = (self.current_frame + 1) % len(self.run_frames)
+                    bottom = self.rect.bottom
+                    self.image = self.run_frames[self.current_frame]
+                    self.rect = self.image.get_rect()
+                    self.rect.bottom = bottom
+                    new_image = pg.transform.flip(self.image, True, False)
+                    self.image = new_image
+                    self.direction = 1
+                    
 
     def load_images(self):
         self.idle_frames = [self.spritesheet.get_image(TILESIZE*64,0,TILESIZE, TILESIZE)
         ]
+        self.run_frames = [self.spritesheet.get_image(TILESIZE*65,0,TILESIZE, TILESIZE),
+                           self.spritesheet.get_image(TILESIZE*66,0,TILESIZE, TILESIZE),
+                           self.spritesheet.get_image(TILESIZE*67,0,TILESIZE, TILESIZE)]
 
     def update(self):
+        if self.vel.x > 0: 
+            self.dir = "right"
+        elif self.vel.x < 0:
+            self.dir = "left"
         if not self.held:   
             # self.vel = vec(0,BALL_GRAV)
             self.vel.y += BALL_GRAV
@@ -429,3 +665,4 @@ class Goalbox(Sprite):
             self.y = y*TILESIZE
             self.rect.x = self.x
             self.rect.y = self.y
+            self.hit_rect = GOAL_HIT_RECT

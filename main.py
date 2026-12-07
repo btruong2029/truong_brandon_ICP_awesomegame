@@ -98,6 +98,10 @@ class Game: #initializing class Game
             for col, tile in enumerate(tiles):
                 if tile == "G":
                     Goalbox(self, col, row)        
+        for row, tiles in enumerate(self.map.data):
+            for col, tile in enumerate(tiles):
+                if tile == "2":
+                    PlayerTwo(self, col, row)             
 
         # adds looping audio                    
         pg.mixer.music.load(path.join(self.snd_dir, "Intro Theme.mp3"))
