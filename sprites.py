@@ -126,9 +126,9 @@ class Player(Sprite):
             self.can_pickup = False
             self.pickup_cooldown = shoot_delay
             if self.direction == -1:
-                self.held_ball.vel = vec(-100,-500) 
+                self.held_ball.vel = vec(-800,-500) 
             else:
-                self.held_ball.vel = vec(100,-500)
+                self.held_ball.vel = vec(800,-500)
             self.held_ball = None
 
         
@@ -144,6 +144,8 @@ class Player(Sprite):
                 self.image = self.idle_frames[self.current_frame]
                 self.rect = self.image.get_rect()
                 self.rect.bottom = bottom
+                if self.direction == 1:
+                     self.image = pg.transform.flip(self.image, True, False)
         elif self.dir == "left":
             if now - self.last_update > 1:
                 self.last_update = now
@@ -404,6 +406,7 @@ class Soccerball(Sprite):
         if not self.held:   
             # self.vel = vec(0,BALL_GRAV)
             self.vel.y += BALL_GRAV
+            
             self.rect.center = self.pos
             self.pos += self.vel * self.game.dt
             self.hit_rect.centerx = self.pos.x
