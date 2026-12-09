@@ -37,7 +37,8 @@ class Game: #initializing class Game
         self.playing = True
         self.clock = pg.time.Clock()
         self.high_score = 0 
-        self.score = 0
+        self.score1 = 0
+        self.score2 = 0
 
     def load_data(self, map): # Load data responsible for accessing/making images, sounds, and text 
         self.game_dir = path.dirname(__file__)
@@ -136,7 +137,9 @@ class Game: #initializing class Game
         self.draw_text("FPS:" + str(floor(1/self.dt)), 24, WHITE, WIDTH/2, HEIGHT/4) 
         # self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7)
         # self.draw_text("High score: " + str(self.high_score), 24, WHITE, WIDTH/2, HEIGHT/12)
-        self.draw_text("Score: " + str(self.score), 24, WHITE, WIDTH/2, HEIGHT/9.5)
+        self.draw_text(str(self.score1), 48, WHITE, WIDTH/2 - 30, HEIGHT/9.5)
+        self.draw_text(":", 48, WHITE, WIDTH/2, HEIGHT/9.5)
+        self.draw_text(str(self.score2), 48, WHITE, WIDTH/2 + 30, HEIGHT/9.5)
         pg.display.flip()
 
     def draw_text(self,text,size,color,x,y): 

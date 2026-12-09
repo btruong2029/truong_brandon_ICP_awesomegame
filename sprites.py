@@ -585,8 +585,7 @@ class Soccerball(Sprite):
         self.dir = "none"
         self.last_update = 0
         self.current_frame = 0
-        self.goal1 = 0
-        self.goal2 = 0
+
 
     def animate(self):
             # use the time element to get now
@@ -648,13 +647,18 @@ class Soccerball(Sprite):
             self.rect.center = self.hit_rect.center
         hits = pg.sprite.spritecollide(self, self.game.all_goalboxes, False)
         if hits:
-            print("GOALAZO!")
-            self.game.score += 1
-            for i in range(100):
-                Particle(self.game, hits[0].rect.centerx, hits[0].rect.centery)
-            self.kill()
-            newball = Soccerball(self.game, self.x // TILESIZE, self.y // TILESIZE)
-            
+            if isinstance(hits[0], Goalbox): #hits[0] represents which goal it hits first, so if it his goalbox1 then it will count for goalbox 1's score, and the same goes for goalbox 2
+                self.game.score2 += 1
+                for i in range(100):
+                    Particle(self.game, hits[0].rect.centerx, hits[0].rect.centery)
+                self.kill()
+                newball = Soccerball(self.game, self.x // TILESIZE, self.y // TILESIZE)
+            if isinstance(hits[0], Goalbox2):
+                self.game.score1 += 1
+                for i in range(100):
+                    Particle(self.game, hits[0].rect.centerx, hits[0].rect.centery)
+                self.kill()
+                newball = Soccerball(self.game, self.x // TILESIZE, self.y // TILESIZE)
             
             
             
