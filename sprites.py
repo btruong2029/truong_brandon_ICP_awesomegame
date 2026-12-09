@@ -70,6 +70,7 @@ class Player(Sprite):
         self.direction = 1
         self.can_pickup = True
         self.pickup_cooldown = 0
+        self.canjump = True
 
     def pickup_ball(self):
         if not self.held_ball and self.can_pickup: 
@@ -103,9 +104,9 @@ class Player(Sprite):
             self.vel *= 0.7071
     def jump (self):
         # jump only if standing on a platform
-        self.rect.y += 2
+        self.hit_rect.y += 2
         hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
-        self.rect.y -= 2
+        self.hit_rect.y -= 2
         if hits and not self.jumping:
             self.game.jump_snd.play()
             self.jumping = True
@@ -114,7 +115,9 @@ class Player(Sprite):
 
     def is_jumping(self):
         if self.vel.y > 0:
+            self.hit_rect.y += 2
             hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
+            self.hit_rect.y -= 2
             if hits:
                 self.jumping = False
 
@@ -253,7 +256,7 @@ class PlayerTwo(Sprite):
         self.cofric = -0.05
         self.jumping = False # makes sure character doesn't start jumping/is constantly jumping
         self.held_ball = None # checks if the player is holding the ball, uses None because it stands for what object the player is holding, not whether it is holding the object or not
-        self.direction = 1
+        self.direction = -1
         self.can_pickup = True
         self.pickup_cooldown = 0
 
@@ -582,8 +585,9 @@ class Soccerball(Sprite):
         self.dir = "none"
         self.last_update = 0
         self.current_frame = 0
-        self.goals = 0
-            
+        self.goal1 = 0
+        self.goal2 = 0
+
     def animate(self):
             # use the time element to get now
             now = pg.time.get_ticks()
@@ -648,6 +652,12 @@ class Soccerball(Sprite):
             self.game.score += 1
             for i in range(100):
                 Particle(self.game, hits[0].rect.centerx, hits[0].rect.centery)
+            self.kill()
+            newball = Soccerball(self.game, self.x // TILESIZE, self.y // TILESIZE)
+            
+            
+            
+            
 
 class Goalbox(Sprite):
     def __init__(self, game, x, y):
@@ -680,3 +690,5 @@ class Goalbox2(Sprite):
             self.rect.x = self.x
             self.rect.y = self.y
             self.hit_rect = GOAL_HIT_RECT
+
+# class Powerups(Sprite):
