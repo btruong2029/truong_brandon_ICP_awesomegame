@@ -67,9 +67,9 @@ class Player(Sprite):
         self.cofric = -0.05
         self.jumping = False # makes sure character doesn't start jumping/is constantly jumping
         self.held_ball = None # checks if the player is holding the ball, uses None because it stands for what object the player is holding, not whether it is holding the object or not
-        self.direction = 1
+        self.direction = 1 #used to track position of last pressed key so the character stays in the same place that the last key's direction was pressed
         self.can_pickup = True
-        self.pickup_cooldown = 0
+        self.pickup_cooldown = 0 #pickup cooldown so the player doesnt instantly pickup the ball after shooting
         self.canjump = True
 
     def pickup_ball(self):
@@ -83,15 +83,15 @@ class Player(Sprite):
 # creates function for key presses so that the player can move. Up is negative player speed because 0,0 on the code is in the bottom left corner, so negative speed would make it go up.
     def get_keys(self):
         # self.vel = vec(0,0)
-        self.dir = "none" 
+        self.dir = "none" #set to none so the animation is idle
         keys = pg.key.get_pressed()
         if keys[pg.K_a]: 
             self.acc.x = -PLAYER_SPEED 
-            self.dir = "left"
+            self.dir = "left" #sets dir to left to play left walking animation and right dir does the same but opposite direction
         if keys[pg.K_d]:
             # self.vel.x = PLAYER_SPEED
             self.acc.x = PLAYER_SPEED
-            self.dir = "right"
+            self.dir = "right" 
         if keys[pg.K_w]:
             self.jump()
         if keys[pg.K_e]:
@@ -123,11 +123,12 @@ class Player(Sprite):
 
     def shoot_ball(self):
         if self.held_ball:
-            shoot_delay = pg.time.get_ticks() + 1000
+            shoot_delay = pg.time.get_ticks() + 1000 
             self.held_ball.held = False
             self.can_pickup = False
             self.pickup_cooldown = shoot_delay
-            if self.direction == -1:
+            if self.direction == -1: #Checks last direction and shoots based on what direction you were facing 
+                #this checks for left direction 
                 self.held_ball.vel = vec(-800,-500) 
             else:
                 self.held_ball.vel = vec(800,-500)
@@ -156,7 +157,7 @@ class Player(Sprite):
                 self.image = self.run_frames[self.current_frame]
                 self.rect = self.image.get_rect()
                 self.rect.bottom = bottom
-                self.direction = -1
+                self.direction = -1 #setting the direction to -1 to remember last pressed key direction
         elif self.dir == "right":
             if now - self.last_update > 1:
                 self.last_update = now
@@ -167,14 +168,12 @@ class Player(Sprite):
                 self.rect.bottom = bottom
                 new_image = pg.transform.flip(self.image, True, False)
                 self.image = new_image
-                self.direction = 1
+                self.direction = 1 #setting the direction to 1 to remember last pressed key direction
 
     def load_images(self): #images loaded by taking the pixel location of the image and multiplying it by tile size because it is  (however many images there are) * 32, by 32
-            # if self.direction == -1:
-            #     self.idle_frames = [self.spritesheet.get_image(TILESIZE*0,0, TILESIZE, TILESIZE)]
-            # else:
-            #     self.idle_frames = [self.spritesheet.get_image(TILESIZE*15,0, TILESIZE, TILESIZE)]
+            #self idle frames self explanatory, runs idle frame or when dir is "none"
             self.idle_frames = [pg.transform.scale(self.spritesheet.get_image(TILESIZE*0,0, TILESIZE, TILESIZE),(TILESIZE*1.5,TILESIZE*1.5))]
+            #run frames is when player is walking, only using left walking frames because right walking frames is just left mirrored
             self.run_frames = [pg.transform.scale(self.spritesheet.get_image(TILESIZE*1,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
             pg.transform.scale(self.spritesheet.get_image(TILESIZE*2,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
             pg.transform.scale(self.spritesheet.get_image(TILESIZE*3,0,TILESIZE, TILESIZE), (TILESIZE*1.5,TILESIZE*1.5)),
@@ -223,14 +222,16 @@ class Player(Sprite):
             self.jumping = False
         self.rect.center = self.hit_rect.center
         self.pickup_ball()
-        if self.held_ball:
+        if self.held_ball: # sets the balls position to the player, so it follows the player
             self.held_ball.pos = vec(self.pos.x + self.direction*TILESIZE, self.pos.y + TILESIZE * 0.2) #sets the ball's position to the player's position + whatever direction the player is facing plus a little more so the ball is infront of the player, this is to show that the player is in possession of the ball
-            self.held_ball.rect.center = self.held_ball.pos
-        if not self.can_pickup:
+            self.held_ball.rect.center = self.held_ball.pos # sets ball center rect pos and player pos to the same
+        if not self.can_pickup: #if it cant pick the ball up, have a cooldown for the player so it cant instantly pick up the ball when its shooting so the shoot function works
             if pg.time.get_ticks () >= self.pickup_cooldown:
                 self.can_pickup = True
         
-class PlayerTwo(Sprite):
+# Mr cozort if youre reading this im not putting comments in player two because its the same as player 1, therefore if you want to see the comments for player two go to player one
+
+class PlayerTwo(Sprite): #mirrors the normal player
     def __init__(self, game, x, y):
         self.groups = game.all_sprites
         Sprite.__init__(self, self.groups)
@@ -256,7 +257,7 @@ class PlayerTwo(Sprite):
         self.cofric = -0.05
         self.jumping = False # makes sure character doesn't start jumping/is constantly jumping
         self.held_ball = None # checks if the player is holding the ball, uses None because it stands for what object the player is holding, not whether it is holding the object or not
-        self.direction = -1
+        self.direction = -1 
         self.can_pickup = True
         self.pickup_cooldown = 0
 
@@ -647,6 +648,7 @@ class Soccerball(Sprite):
             self.rect.center = self.hit_rect.center
         hits = pg.sprite.spritecollide(self, self.game.all_goalboxes, False)
         if hits:
+            # I asked chatgpt to help me find a way to seperate the goals and it told me to use isinstance
             if isinstance(hits[0], Goalbox): #hits[0] represents which goal it hits first, so if it his goalbox1 then it will count for goalbox 1's score, and the same goes for goalbox 2
                 self.game.score2 += 1
                 for i in range(100):
