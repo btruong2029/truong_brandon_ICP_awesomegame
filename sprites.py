@@ -27,6 +27,7 @@ def collide_with_walls(sprite, group, dir):
                 sprite.pos.x = hits[0].rect.right + sprite.hit_rect.width / 2 
             sprite.vel.x = 0
             sprite.hit_rect.centerx = sprite.pos.x
+            return True
     if dir == 'y':
         # checking to see if we've collided with hitrects
         hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
@@ -39,6 +40,8 @@ def collide_with_walls(sprite, group, dir):
                 sprite.pos.y = hits[0].rect.bottom + sprite.hit_rect.height / 2 
             sprite.vel.y = 0
             sprite.hit_rect.centery = sprite.pos.y
+            return True
+    return False
 
 #creates player class, and all of it's attributes. ex: position, color, etc..., all of the classes like walls and mobs follow basically the same principles of the player, all of them have collision and similar instantiation
 class Player(Sprite):
@@ -71,11 +74,12 @@ class Player(Sprite):
         self.can_pickup = True
         self.pickup_cooldown = 0 #pickup cooldown so the player doesnt instantly pickup the ball after shooting
         self.canjump = True
+        self.hit_rect.center = self.pos
 
     def pickup_ball(self):
         if not self.held_ball and self.can_pickup: 
             hits = pg.sprite.spritecollide(self, self.game.all_balls, False) 
-            if hits:
+            if hits and not hits[0].held:
                 self.held_ball = hits[0] #hits[0] stands for the first object it picks up, or the ball, so held_ball is set to the ball itself
                 self.held_ball.held = True #ball.held is for if the ball is held or not
 
@@ -105,21 +109,12 @@ class Player(Sprite):
     def jump (self):
         # jump only if standing on a platform
         self.hit_rect.y += 2
-        hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
+        hits = pg.sprite.spritecollide(self, self.game.all_walls, False, collide_hit_rect)
         self.hit_rect.y -= 2
         if hits and not self.jumping:
             self.game.jump_snd.play()
             self.jumping = True
             self.vel.y = -PLAYER_JUMP
-
-
-    def is_jumping(self):
-        if self.vel.y > 0:
-            self.hit_rect.y += 2
-            hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
-            self.hit_rect.y -= 2
-            if hits:
-                self.jumping = False
 
     def shoot_ball(self):
         if self.held_ball:
@@ -194,7 +189,6 @@ class Player(Sprite):
         # self.acc = vec(0,0)
         # self.get_keys()
         self.animate()
-        self.is_jumping()
         self.acc = vec(0,PLAYER_GRAV) #Player has gravity pushed upon it at all times
         self.get_keys()
         self.acc. x += self.vel.x * PLAYER_FRICTION 
@@ -243,7 +237,7 @@ class PlayerTwo(Sprite): #mirrors the normal player
         self.image = self.spritesheet.get_image(32,0,TILESIZE, TILESIZE)
         self.image = pg.transform.scale(self.image, (TILESIZE*2,TILESIZE*2))
         self.rect = self.image.get_rect()
-        self.hit_rect = PLAYER_HIT_RECT
+        self.hit_rect = PLAYER_HIT_RECT.copy()  # I asked ai why my hit rect for my jump wasnt working and it told me that it was because they have the same hit rect which is why i added .copy()
         self.vel = vec(0,0)
         self.acc = vec(0,0)
         self.pos = vec(x*TILESIZE,y*TILESIZE)
@@ -260,11 +254,12 @@ class PlayerTwo(Sprite): #mirrors the normal player
         self.direction = -1 
         self.can_pickup = True
         self.pickup_cooldown = 0
+        self.hit_rect.center = self.pos #ai also told me to do this
 
     def pickup_ball(self):
         if not self.held_ball and self.can_pickup: 
             hits = pg.sprite.spritecollide(self, self.game.all_balls, False) 
-            if hits:
+            if hits and not hits[0].held:
                 self.held_ball = hits[0] #hits[0] stands for the first object it picks up, or the ball, so held_ball is set to the ball itself
                 self.held_ball.held = True #ball.held is for if the ball is held or not
 
@@ -293,20 +288,13 @@ class PlayerTwo(Sprite): #mirrors the normal player
             self.vel *= 0.7071
     def jump (self):
         # jump only if standing on a platform
-        self.rect.y += 2
-        hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
-        self.rect.y -= 2
+        self.hit_rect.y += 2
+        hits = pg.sprite.spritecollide(self, self.game.all_walls, False, collide_hit_rect)
+        self.hit_rect.y -= 2
         if hits and not self.jumping:
             self.game.jump_snd.play()
             self.jumping = True
             self.vel.y = -PLAYER_JUMP
-
-
-    def is_jumping(self):
-        if self.vel.y > 0:
-            hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
-            if hits:
-                self.jumping = False
 
     def shoot_ball(self):
         if self.held_ball:
@@ -382,7 +370,6 @@ class PlayerTwo(Sprite): #mirrors the normal player
         # self.acc = vec(0,0)
         # self.get_keys()
         self.animate()
-        self.is_jumping()
         self.acc = vec(0,PLAYER_GRAV) #Player has gravity pushed upon it at all times
         self.get_keys()
         self.acc. x += self.vel.x * PLAYER_FRICTION 
