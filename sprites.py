@@ -568,11 +568,12 @@ class Soccerball(Sprite):
         self.rect.y = self.y
         self.vel = vec(0,0)
         self.acc = vec(0,0)
-        self.hit_rect = BALL_HIT_RECT
+        self.hit_rect = BALL_HIT_RECT.copy()
         self.held = False
         self.dir = "none"
         self.last_update = 0
         self.current_frame = 0
+        self.hit_rect.center = self.pos
 
 
     def animate(self):
