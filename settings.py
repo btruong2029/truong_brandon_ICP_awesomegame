@@ -1,7 +1,7 @@
 import pygame as pg
 
 # Screen/Game constants
-WIDTH = 1400
+WIDTH = 1408
 HEIGHT = 768
 TITLE = "Best game evah!!!"
 TILESIZE = 32

@@ -105,7 +105,7 @@ class Player(Sprite):
         # if self.vel.x != 0 and self.vel.y != 0:
         #     self.vel *= 0.7071
         if self.vel.x != 0 and self.vel.y != 0:
-            self.vel *= 0.7071
+            self.vel.x *= 0.7071
     def jump (self):
         # jump only if standing on a platform
         self.hit_rect.y += 2
@@ -285,7 +285,7 @@ class PlayerTwo(Sprite): #mirrors the normal player
         # if self.vel.x != 0 and self.vel.y != 0:
         #     self.vel *= 0.7071
         if self.vel.x != 0 and self.vel.y != 0:
-            self.vel *= 0.7071
+            self.vel.x *= 0.7071
     def jump (self):
         # jump only if standing on a platform
         self.hit_rect.y += 2
@@ -643,12 +643,22 @@ class Soccerball(Sprite):
                     Particle(self.game, hits[0].rect.centerx, hits[0].rect.centery)
                 self.kill()
                 newball = Soccerball(self.game, self.x // TILESIZE, self.y // TILESIZE)
+                self.game.player.can_pickup = True
+                self.game.player2.can_pickup = True
+                self.game.player.held_ball = None
+                self.game.player2.held_ball = None
+                
             if isinstance(hits[0], Goalbox2):
                 self.game.score1 += 1
                 for i in range(100):
                     Particle(self.game, hits[0].rect.centerx, hits[0].rect.centery)
                 self.kill()
                 newball = Soccerball(self.game, self.x // TILESIZE, self.y // TILESIZE)
+                self.game.player.can_pickup = True
+                self.game.player2.can_pickup = True
+                self.game.player.held_ball = None
+                self.game.player2.held_ball = None 
+                
             
             
             

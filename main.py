@@ -102,7 +102,7 @@ class Game: #initializing class Game
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
                 if tile == "2":
-                    PlayerTwo(self, col, row)             
+                    self.player2 = PlayerTwo(self, col, row)             
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
                 if tile == "L":
@@ -140,9 +140,10 @@ class Game: #initializing class Game
         self.draw_text(str(self.score1), 48, WHITE, WIDTH/2 - 30, HEIGHT/9.5)
         self.draw_text(":", 48, WHITE, WIDTH/2, HEIGHT/9.5)
         self.draw_text(str(self.score2), 48, WHITE, WIDTH/2 + 30, HEIGHT/9.5)
-        self.draw_text("WASD to move, E to shoot", 24, WHITE, WIDTH/5.5, HEIGHT/20)
-        self.draw_text("Arrow Keys to move player 2,", 24, WHITE, WIDTH/5.1, HEIGHT/10)
-        self.draw_text("/ to shoot,", 24, WHITE, WIDTH/10.5, HEIGHT/6.5)
+        self.draw_text("WASD to move", 24, WHITE, WIDTH/11.5, HEIGHT/20)
+        self.draw_text("E to shoot", 24, WHITE, WIDTH/14, HEIGHT/9.5)
+        self.draw_text("Arrow Keys to move", 24, WHITE, WIDTH - 170, HEIGHT/20)
+        self.draw_text("/ to shoot", 24, WHITE, WIDTH - 120, HEIGHT/9.5)
         pg.display.flip()
 
     def draw_text(self,text,size,color,x,y): 
