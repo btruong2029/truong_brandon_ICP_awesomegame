@@ -118,11 +118,16 @@ class Player(Sprite):
         self.freeze_end = 0
         self.snowball_charge = 0
         self.max_snowball_charge = 100
+        self.snowball_cooldown = 15000
+        self.last_snowball = -15000
 
     def throw_snowball(self):
-        speed = 300 + self.snowball_charge * 5
-        Snowball(self.game, self.pos.x + self.direction * TILESIZE, self.pos.y, self, speed)
-        self.snowball_charge = 0
+        now = pg.time.get_ticks()
+        if now - self.last_snowball >= self.snowball_cooldown:
+            speed = 300 + self.snowball_charge * 5
+            Snowball(self.game, self.pos.x + self.direction * TILESIZE, self.pos.y, self, speed)
+            self.snowball_charge = 0
+            self.last_snowball = now
 
     def steal_ball(self, other_player):
         # the line below checks for collision between the other players temporary inflated hit rect because the hit rects were too small and didnt detect eachother when stealing
@@ -166,9 +171,9 @@ class Player(Sprite):
         if keys[pg.K_s]:
             if self.snowball_charge < self.max_snowball_charge:
                             self.snowball_charge += 10 # each frame s is held the charge is increased
-            else:
-                if self.snowball_charge > 0: # if s isnt held and its just tapped, then it just shoots it normally
-                    self.throw_snowball()
+        else:
+            if self.snowball_charge > 0: # if s isnt held and its just tapped, then it just shoots it normally
+                self.throw_snowball()
             
         # check to see if player is moving diagonal, and slows down the player so it doesnt move faster than it is supposed to
         # if self.vel.x != 0 and self.vel.y != 0:
@@ -341,11 +346,16 @@ class PlayerTwo(Sprite): #mirrors the normal player
         self.freeze_end = 0
         self.snowball_charge = 0
         self.max_snowball_charge = 100
+        self.snowball_cooldown = 15000
+        self.last_snowball = -15000
 
     def throw_snowball(self):
-        speed = 300 + self.snowball_charge * 5
-        Snowball(self.game, self.pos.x + self.direction * TILESIZE, self.pos.y, self, speed)
-        self.snowball_charge = 0
+        now = pg.time.get_ticks()
+        if now - self.last_snowball >= self.snowball_cooldown:
+            speed = 300 + self.snowball_charge * 5
+            Snowball(self.game, self.pos.x + self.direction * TILESIZE, self.pos.y, self, speed)
+            self.snowball_charge = 0
+            self.last_snowball = now
 
     def steal_ball(self, other_player):
         if self.hit_rect.colliderect(other_player.hit_rect.inflate(25, 25)): 
@@ -387,9 +397,9 @@ class PlayerTwo(Sprite): #mirrors the normal player
         if keys[pg.K_k]:
             if self.snowball_charge < self.max_snowball_charge:
                             self.snowball_charge += 10 # each frame s is held the charge is increased
-            else:
-                if self.snowball_charge > 0: # if s isnt held and its just tapped, then it just shoots it normally
-                    self.throw_snowball()
+        else:
+            if self.snowball_charge > 0: # if s isnt held and its just tapped, then it just shoots it normally
+                self.throw_snowball()
             
         # check to see if player is moving diagonal, and slows down the player so it doesnt move faster than it is supposed to
         # if self.vel.x != 0 and self.vel.y != 0:
@@ -851,6 +861,22 @@ class Snowball(Sprite):
             if self.rect.colliderect(other.hit_rect):
                 other.frozen = True
                 other.freeze_end = pg.time.get_ticks() + 2000
+                FreezeEffect(other)
                 self.kill()
 
-            
+class FreezeEffect(Sprite):
+        def __init__(self, player):
+            self.groups = player.game.all_sprites
+            Sprite.__init__(self, self.groups)
+            self.player = player
+            self.game = player.game
+            self.spritesheet = Spritesheet(path.join(self.game.img_dir, "projectiles_spritesheet.png"))
+            self.image = self.spritesheet.get_image(TILESIZE*1,0,TILESIZE, TILESIZE)
+            self.image = pg.transform.scale(self.image, (TILESIZE*1,TILESIZE*1))
+            self.rect = self.image.get_rect()
+
+        def update(self):
+            self.rect.midbottom = self.player.rect.midtop # I asked chatgpt how i could position the freeze effect directly above the player and it told me that i should use midbottom and midtop
+            # basically what this line above does is finds the mid top of the players hitbox and places the freeze sprites mid bottom on top of it
+            if not self.player.frozen:
+                self.kill()            

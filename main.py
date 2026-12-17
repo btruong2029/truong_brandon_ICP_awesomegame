@@ -80,7 +80,7 @@ class Game: #initializing class Game
         self.all_balls = pg.sprite.Group()
         self.all_goalboxes = pg.sprite.Group()
         self.all_snowballs = pg.sprite.Group()
-        
+
 
  # adds the classes to the game, or where all of them get instantiated into the game
         for row, tiles in enumerate(self.map.data):
