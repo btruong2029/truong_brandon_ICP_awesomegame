@@ -112,6 +112,8 @@ class Player(Sprite):
         self.pickup_cooldown = 0 #pickup cooldown so the player doesnt instantly pickup the ball after shooting
         self.canjump = True
         self.hit_rect.center = self.pos
+        self.charge = 0
+        self.max_charge = 100
 
     def steal_ball(self, other_player):
         # the line below checks for collision between the other players temporary inflated hit rect because the hit rects were too small and didnt detect eachother when stealing
@@ -145,7 +147,11 @@ class Player(Sprite):
         if keys[pg.K_w]:
             self.jump()
         if keys[pg.K_e]:
-            self.shoot_ball()
+            if self.charge < self.max_charge:
+                self.charge += 10 # each frame e is held the charge is increased
+        else:
+            if self.charge > 0: # if e isnt held and its just tapped, then it just shoots it normally
+                self.shoot_ball()
         if keys[pg.K_q]:
             self.steal_ball(self.game.player2)
             
@@ -171,12 +177,14 @@ class Player(Sprite):
             self.held_ball.held = False
             self.can_pickup = False
             self.pickup_cooldown = shoot_delay
+            speed = 300 + self.charge * 5
             if self.direction == -1: #Checks last direction and shoots based on what direction you were facing 
                 #this checks for left direction 
-                self.held_ball.vel = vec(-800,-500) 
+                self.held_ball.vel = vec(-speed,-350) 
             else:
-                self.held_ball.vel = vec(800,-500)
+                self.held_ball.vel = vec(speed,-350)
             self.held_ball = None
+            self.charge = 0
 
         
 
@@ -306,6 +314,8 @@ class PlayerTwo(Sprite): #mirrors the normal player
         self.can_pickup = True
         self.pickup_cooldown = 0
         self.hit_rect.center = self.pos #ai also told me to do this
+        self.charge = 0
+        self.max_charge = 100
 
     def steal_ball(self, other_player):
         if self.hit_rect.colliderect(other_player.hit_rect.inflate(25, 25)): 
@@ -337,7 +347,11 @@ class PlayerTwo(Sprite): #mirrors the normal player
         if keys[pg.K_i]:
             self.jump()
         if keys[pg.K_u]:
-            self.shoot_ball()
+            if self.charge < self.max_charge:
+                self.charge += 10 # each frame e is held the charge is increased
+        else:
+            if self.charge > 0: # if e isnt held and its just tapped, then it just shoots it normally
+                self.shoot_ball()
         if keys[pg.K_o]:
             self.steal_ball(self.game.player)
             
@@ -358,15 +372,18 @@ class PlayerTwo(Sprite): #mirrors the normal player
 
     def shoot_ball(self):
         if self.held_ball:
-            shoot_delay = pg.time.get_ticks() + 1000
+            shoot_delay = pg.time.get_ticks() + 1000 
             self.held_ball.held = False
             self.can_pickup = False
             self.pickup_cooldown = shoot_delay
-            if self.direction == -1:
-                self.held_ball.vel = vec(-800,-500) 
+            speed = 300 + self.charge * 5
+            if self.direction == -1: #Checks last direction and shoots based on what direction you were facing 
+                #this checks for left direction 
+                self.held_ball.vel = vec(-speed,-350) 
             else:
-                self.held_ball.vel = vec(800,-500)
+                self.held_ball.vel = vec(speed,-350)
             self.held_ball = None
+            self.charge = 0
 
         
 
