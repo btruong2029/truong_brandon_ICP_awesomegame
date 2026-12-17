@@ -39,6 +39,11 @@ class Game: #initializing class Game
         self.high_score = 0 
         self.score1 = 0
         self.score2 = 0
+        self.gametime = 120 #120 for 120 seconds
+        self.start_time = pg.time.get_ticks()
+        self.game_over = False
+        self.time_left = self.gametime
+        self.winner = "No one..."
 
     def load_data(self, map): # Load data responsible for accessing/making images, sounds, and text 
         self.game_dir = path.dirname(__file__)
@@ -134,7 +139,7 @@ class Game: #initializing class Game
         self.screen.fill(BGCOLOR) #tells the code which color to fill the background
         self.all_sprites.draw(self.screen) #everything will be drawn on the screen
         # adds fps text and coin collection text
-        self.draw_text("FPS:" + str(floor(1/self.dt)), 24, WHITE, WIDTH/2, HEIGHT/4) 
+        self.draw_text("Time:" + str(int(self.time_left)), 24, WHITE, WIDTH/2, HEIGHT/4) 
         # self.draw_text(f"Coins:{self.player.coins}", 24, WHITE, WIDTH/2, HEIGHT/7)
         # self.draw_text("High score: " + str(self.high_score), 24, WHITE, WIDTH/2, HEIGHT/12)
         self.draw_text(str(self.score1), 96, WHITE, WIDTH/2 - 60, HEIGHT/9.5)
@@ -155,7 +160,14 @@ class Game: #initializing class Game
         self.screen.blit(text_surface, text_rect)
 
     def update(self):
-        self.all_sprites.update() #updates the position of the block based on vx and vy
+        if not self.game_over: #i use not because gameover is preset to false
+            self.all_sprites.update()
+            now = (pg.time.get_ticks() - self.start_time) / 1000
+            self.time_left = self.gametime - now
+            if self.time_left <= 0:
+                self.time_left = 0
+                self.game_over = True
+                self.playing = False
 
 if __name__ == "__main__": #checks if we are in main.py and if we are in main.py, it will initialize Game
     g = Game()
@@ -163,3 +175,11 @@ if __name__ == "__main__": #checks if we are in main.py and if we are in main.py
 while g.running: #keeps the window open forever
     g.new()
     g.run()
+    if g.score1 > g.score2:
+        print("Player 2 WINS !!!")
+        g.winner = "Player 2"
+    if g.score2 > g.score1:
+        print("Player 1 WINS !!!")
+        g.winner = "Player 1"
+    else:
+        print("Its a tie :(")
