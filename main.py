@@ -164,9 +164,12 @@ class Game: #initializing class Game
         self.draw_text("WAD to move", 24, WHITE, WIDTH/11.5, HEIGHT/20)
         self.draw_text("E to shoot, Hold the E key to increase power", 24, WHITE, WIDTH / 5, HEIGHT/8)
         self.draw_text("Press S to throw a snowball", 24, WHITE, WIDTH/7.5, HEIGHT/11 )
+        self.draw_text("Press Q to steal", 24, WHITE, WIDTH/10, HEIGHT/6)
         self.draw_text("IJL to move", 24, WHITE, WIDTH - 170, HEIGHT/20)
         self.draw_text("U to shoot, Hold the U key to increase power", 24, WHITE, WIDTH - 280, HEIGHT/8)
         self.draw_text("Press K to throw a snowball", 24, WHITE, WIDTH - 200, HEIGHT/11)
+        self.draw_text("Press O to steal", 24, WHITE, WIDTH - 150, HEIGHT/6)
+
         if pg.time.get_ticks() < self.kickoff_end:
             remaining_time = (self.kickoff_end - pg.time.get_ticks()) // 1000 + 1 #divided by 1000 bc get ticks uses miliseconds
             countdown = self.draw_text(str(remaining_time), 100, WHITE, WIDTH // 2, HEIGHT // 2)
