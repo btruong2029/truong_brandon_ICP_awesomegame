@@ -43,6 +43,39 @@ def collide_with_walls(sprite, group, dir):
             return True
     return False
 
+def collide_with_players(player, player2, dir):
+    group = pg.sprite.Group(player2)
+    
+    # check for x collision
+    if dir == 'x':
+        # checking to see if we've collided with hitrects
+        hits = pg.sprite.spritecollide(player, group, False, collide_hit_rect)
+        if hits:
+            # this line checks to see if we're to the left of the wall
+            if hits[0].rect.centerx > player.hit_rect.centerx:
+                # reposition the player (sprite) to the left side of the wall
+                player.pos.x = hits[0].rect.left - player.hit_rect.width / 2
+            if hits[0].rect.centerx < player.hit_rect.centerx:
+                player.pos.x = hits[0].rect.right + player.hit_rect.width / 2 
+            player.vel.x = 0
+            player.hit_rect.centerx = player.pos.x
+            return True
+    if dir == 'y':
+        # checking to see if we've collided with hitrects
+        hits = pg.sprite.spritecollide(player, group, False, collide_hit_rect)
+        if hits:
+            # this line checks to see if we're above the wall
+            if hits[0].rect.centery > player.hit_rect.centery:
+                # reposition the player (sprite) to the top of the wall
+                player.pos.y = hits[0].rect.top - player.hit_rect.height / 2
+            if hits[0].rect.centery < player.hit_rect.centery:
+                player.pos.y = hits[0].rect.bottom + player.hit_rect.height / 2 
+            player.vel.y = 0
+            player.hit_rect.centery = player.pos.y
+            return True
+    return False
+
+
 #creates player class, and all of it's attributes. ex: position, color, etc..., all of the classes like walls and mobs follow basically the same principles of the player, all of them have collision and similar instantiation
 class Player(Sprite):
     def __init__(self, game, x, y):
@@ -75,6 +108,10 @@ class Player(Sprite):
         self.pickup_cooldown = 0 #pickup cooldown so the player doesnt instantly pickup the ball after shooting
         self.canjump = True
         self.hit_rect.center = self.pos
+
+    # def steal_ball(self):
+    #     if self.game.player2.held_ball:
+            
 
     def pickup_ball(self):
         if not self.held_ball and self.can_pickup: 
@@ -211,9 +248,11 @@ class Player(Sprite):
         # self.pos += self.vel * self.game.dt
         self.hit_rect.centerx = self.pos.x
         collide_with_walls(self, self.game.all_walls, 'x')
+        collide_with_players(self, self.game.player2, 'x')
         self.hit_rect.centery = self.pos.y
         if collide_with_walls(self, self.game.all_walls, 'y'):
             self.jumping = False
+        collide_with_players(self, self.game.player2, 'y')
         self.rect.center = self.hit_rect.center
         self.pickup_ball()
         if self.held_ball: # sets the balls position to the player, so it follows the player
@@ -392,9 +431,11 @@ class PlayerTwo(Sprite): #mirrors the normal player
         # self.pos += self.vel * self.game.dt
         self.hit_rect.centerx = self.pos.x
         collide_with_walls(self, self.game.all_walls, 'x')
+        collide_with_players(self, self.game.player, 'x')
         self.hit_rect.centery = self.pos.y
         if collide_with_walls(self, self.game.all_walls, 'y'):
             self.jumping = False
+        collide_with_players(self, self.game.all_walls, 'y')
         self.rect.center = self.hit_rect.center
         self.pickup_ball()
         if self.held_ball:
