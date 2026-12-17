@@ -13,6 +13,10 @@ vec = pg.math.Vector2
 def collide_hit_rect(one, two):
     return one.hit_rect.colliderect(two.rect)
 
+#This block of code creates collisions for player to player
+def collide_hit_rect_players(one, two):
+    return one.hit_rect.colliderect(two.hit_rect)
+
 def collide_with_walls(sprite, group, dir):
     # check for x collision
     if dir == 'x':
@@ -43,13 +47,13 @@ def collide_with_walls(sprite, group, dir):
             return True
     return False
 
+# this is the same code as with walls, but checks for player to player collision
 def collide_with_players(player, player2, dir):
-    group = pg.sprite.Group(player2)
-    
+    group = pg.sprite.Group(player2) # i turned player2, or i guess another player into a group in order for spritecollide to work because it only works between a sprite and spritegroup
     # check for x collision
     if dir == 'x':
         # checking to see if we've collided with hitrects
-        hits = pg.sprite.spritecollide(player, group, False, collide_hit_rect)
+        hits = pg.sprite.spritecollide(player, group, False, collide_hit_rect_players)
         if hits:
             # this line checks to see if we're to the left of the wall
             if hits[0].rect.centerx > player.hit_rect.centerx:
@@ -62,7 +66,7 @@ def collide_with_players(player, player2, dir):
             return True
     if dir == 'y':
         # checking to see if we've collided with hitrects
-        hits = pg.sprite.spritecollide(player, group, False, collide_hit_rect)
+        hits = pg.sprite.spritecollide(player, group, False, collide_hit_rect_players)
         if hits:
             # this line checks to see if we're above the wall
             if hits[0].rect.centery > player.hit_rect.centery:
@@ -89,7 +93,7 @@ class Player(Sprite):
         self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
         self.image = pg.transform.scale(self.image, (TILESIZE*2,TILESIZE*2))
         self.rect = self.image.get_rect()
-        self.hit_rect = PLAYER_HIT_RECT
+        self.hit_rect = PLAYER_HIT_RECT.copy()
         self.vel = vec(0,0)
         self.acc = vec(0,0)
         self.pos = vec(x*TILESIZE,y*TILESIZE)
@@ -109,9 +113,14 @@ class Player(Sprite):
         self.canjump = True
         self.hit_rect.center = self.pos
 
-    # def steal_ball(self):
-    #     if self.game.player2.held_ball:
-            
+    def steal_ball(self, other_player):
+        # the line below checks for collision between the other players temporary inflated hit rect because the hit rects were too small and didnt detect eachother when stealing
+        if self.hit_rect.colliderect(other_player.hit_rect.inflate(25, 25)):
+            if other_player.held_ball and not self.held_ball: # checks if other player has the ball and this player (player 1) isnt holding it
+                self.held_ball = other_player.held_ball # switches heldball from player 2 to player 1 in this instance bc we are in player 1's steal function
+                other_player.held_ball = None # sets player 2's held ball to none so there woudlnt be 2 balls
+                print("stole the ball from player 2")
+
 
     def pickup_ball(self):
         if not self.held_ball and self.can_pickup: 
@@ -137,6 +146,9 @@ class Player(Sprite):
             self.jump()
         if keys[pg.K_e]:
             self.shoot_ball()
+        if keys[pg.K_q]:
+            self.steal_ball(self.game.player2)
+            
             
         # check to see if player is moving diagonal, and slows down the player so it doesnt move faster than it is supposed to
         # if self.vel.x != 0 and self.vel.y != 0:
@@ -181,7 +193,7 @@ class Player(Sprite):
                 self.rect.bottom = bottom
                 if self.direction == 1:
                      self.image = pg.transform.flip(self.image, True, False)
-        elif self.dir == "left":
+        elif self.dir == "left": # checks to see if player is going left
             if now - self.last_update > 1:
                 self.last_update = now
                 self.current_frame = (self.current_frame + 1) % len(self.run_frames)
@@ -190,7 +202,7 @@ class Player(Sprite):
                 self.rect = self.image.get_rect()
                 self.rect.bottom = bottom
                 self.direction = -1 #setting the direction to -1 to remember last pressed key direction
-        elif self.dir == "right":
+        elif self.dir == "right": # cecks to see if player is going right
             if now - self.last_update > 1:
                 self.last_update = now
                 self.current_frame = (self.current_frame + 1) % len(self.run_frames)
@@ -247,14 +259,14 @@ class Player(Sprite):
             # self.game.score += 1
         # self.pos += self.vel * self.game.dt
         self.hit_rect.centerx = self.pos.x
-        collide_with_walls(self, self.game.all_walls, 'x')
-        collide_with_players(self, self.game.player2, 'x')
+        collide_with_walls(self, self.game.all_walls, 'x') # adds collision between player and walls
+        collide_with_players(self, self.game.player2, 'x') # adds player x collision between player 1 and player 2
         self.hit_rect.centery = self.pos.y
         if collide_with_walls(self, self.game.all_walls, 'y'):
             self.jumping = False
-        collide_with_players(self, self.game.player2, 'y')
+        collide_with_players(self, self.game.player2, 'y') # adds player y collision
         self.rect.center = self.hit_rect.center
-        self.pickup_ball()
+        self.pickup_ball() 
         if self.held_ball: # sets the balls position to the player, so it follows the player
             self.held_ball.pos = vec(self.pos.x + self.direction*TILESIZE, self.pos.y + TILESIZE * 0.2) #sets the ball's position to the player's position + whatever direction the player is facing plus a little more so the ball is infront of the player, this is to show that the player is in possession of the ball
             self.held_ball.rect.center = self.held_ball.pos # sets ball center rect pos and player pos to the same
@@ -295,6 +307,13 @@ class PlayerTwo(Sprite): #mirrors the normal player
         self.pickup_cooldown = 0
         self.hit_rect.center = self.pos #ai also told me to do this
 
+    def steal_ball(self, other_player):
+        if self.hit_rect.colliderect(other_player.hit_rect.inflate(25, 25)): 
+            if other_player.held_ball and not self.held_ball:
+                self.held_ball = other_player.held_ball
+                other_player.held_ball = None
+                print("stole that ball!")
+
     def pickup_ball(self):
         if not self.held_ball and self.can_pickup: 
             hits = pg.sprite.spritecollide(self, self.game.all_balls, False) 
@@ -308,17 +327,19 @@ class PlayerTwo(Sprite): #mirrors the normal player
         # self.vel = vec(0,0)
         self.dir = "none" 
         keys = pg.key.get_pressed()
-        if keys[pg.K_LEFT]: 
+        if keys[pg.K_j]: 
             self.acc.x = -PLAYER_SPEED 
             self.dir = "left"
-        if keys[pg.K_RIGHT]:
+        if keys[pg.K_l]:
             # self.vel.x = PLAYER_SPEED
             self.acc.x = PLAYER_SPEED
             self.dir = "right"
-        if keys[pg.K_UP]:
+        if keys[pg.K_i]:
             self.jump()
-        if keys[pg.K_SLASH]:
+        if keys[pg.K_u]:
             self.shoot_ball()
+        if keys[pg.K_o]:
+            self.steal_ball(self.game.player)
             
         # check to see if player is moving diagonal, and slows down the player so it doesnt move faster than it is supposed to
         # if self.vel.x != 0 and self.vel.y != 0:
@@ -430,12 +451,12 @@ class PlayerTwo(Sprite): #mirrors the normal player
             # self.game.score += 1
         # self.pos += self.vel * self.game.dt
         self.hit_rect.centerx = self.pos.x
-        collide_with_walls(self, self.game.all_walls, 'x')
-        collide_with_players(self, self.game.player, 'x')
+        collide_with_walls(self, self.game.all_walls, 'x') 
+        collide_with_players(self, self.game.player, 'x') # this is the only "unique" comment in player 2 bc this line uniqueely adds player 2 x collision with player 1 collision
         self.hit_rect.centery = self.pos.y
         if collide_with_walls(self, self.game.all_walls, 'y'):
             self.jumping = False
-        collide_with_players(self, self.game.all_walls, 'y')
+        collide_with_players(self, self.game.player, 'y') # this is also unique because it does the same as the x collision above, but for y
         self.rect.center = self.hit_rect.center
         self.pickup_ball()
         if self.held_ball:
@@ -671,9 +692,9 @@ class Soccerball(Sprite):
             self.rect.center = self.pos
             self.pos += self.vel * self.game.dt
             self.hit_rect.centerx = self.pos.x
-            collide_with_walls(self, self.game.all_walls, 'x')
+            collide_with_walls(self, self.game.all_walls, 'x') # adds wall x collision 
             self.hit_rect.centery = self.pos.y
-            collide_with_walls(self, self.game.all_walls, 'y')
+            collide_with_walls(self, self.game.all_walls, 'y') # adds wall y collision
             self.rect.center = self.hit_rect.center
         hits = pg.sprite.spritecollide(self, self.game.all_goalboxes, False)
         if hits:
@@ -684,8 +705,9 @@ class Soccerball(Sprite):
                     Particle(self.game, hits[0].rect.centerx, hits[0].rect.centery)
                 self.kill()
                 newball = Soccerball(self.game, self.x // TILESIZE, self.y // TILESIZE)
-                self.game.player.can_pickup = True
+                # this block of code makes it so that after the player scores by walking the ball into the goal, they can pickup the ball again
                 self.game.player2.can_pickup = True
+                self.game.player.can_pickup = True 
                 self.game.player.held_ball = None
                 self.game.player2.held_ball = None
                 
@@ -695,6 +717,8 @@ class Soccerball(Sprite):
                     Particle(self.game, hits[0].rect.centerx, hits[0].rect.centery)
                 self.kill()
                 newball = Soccerball(self.game, self.x // TILESIZE, self.y // TILESIZE)
+                # this block of code makes it so that after the player scores by walking the ball into the goal, they can pickup the ball again
+                self.game.player2.can_pickup = True
                 self.game.player.can_pickup = True
                 self.game.player2.can_pickup = True
                 self.game.player.held_ball = None
