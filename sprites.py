@@ -132,7 +132,7 @@ class Player(Sprite):
 
     def steal_ball(self, other_player):
         # the line below checks for collision between the other players temporary inflated hit rect because the hit rects were too small and didnt detect eachother when stealing
-        if self.hit_rect.colliderect(other_player.hit_rect.inflate(25, 25)):
+        if self.hit_rect.colliderect(other_player.hit_rect.inflate(35, 35)):
             if other_player.held_ball and not self.held_ball: # checks if other player has the ball and this player (player 1) isnt holding it
                 self.held_ball = other_player.held_ball # switches heldball from player 2 to player 1 in this instance bc we are in player 1's steal function
                 other_player.held_ball = None # sets player 2's held ball to none so there woudlnt be 2 balls
@@ -364,7 +364,7 @@ class PlayerTwo(Sprite): #mirrors the normal player
             self.last_snowball = now
 
     def steal_ball(self, other_player):
-        if self.hit_rect.colliderect(other_player.hit_rect.inflate(25, 25)): 
+        if self.hit_rect.colliderect(other_player.hit_rect.inflate(35, 35)): 
             if other_player.held_ball and not self.held_ball:
                 self.held_ball = other_player.held_ball
                 other_player.held_ball = None
@@ -496,6 +496,10 @@ class PlayerTwo(Sprite): #mirrors the normal player
             ]
                             
     def update(self):
+        if pg.time.get_ticks() < self.game.kickoff_end:
+                    self.vel = vec(0,0)
+                    self.acc = vec(0,0)
+                    return 
         # self.acc = vec(0,0)
         # self.get_keys()
         if self.frozen:
