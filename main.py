@@ -44,6 +44,17 @@ class Game: #initializing class Game
         self.game_over = False
         self.time_left = self.gametime
         self.winner = "No one..."
+        self.kickoff_end = 0
+
+    def reset_players(self):
+        for player in [self.player, self.player2]:
+            player.pos = player.spawn_pos.copy()
+            player.rect.center = player.pos
+            player.hit_rect.center = player.pos
+            player.vel = vec(0,0)
+            player.acc = vec(0,0)
+            player.frozen = False
+            self.kickoff_end = pg.time.get_ticks() + 3000 # 3ssecond kickoff
 
     def load_data(self, map): # Load data responsible for accessing/making images, sounds, and text 
         self.game_dir = path.dirname(__file__)
@@ -150,10 +161,16 @@ class Game: #initializing class Game
         self.draw_text(str(self.score1), 96, WHITE, WIDTH/2 - 60, HEIGHT/9.5)
         self.draw_text(":", 96, WHITE, WIDTH/2, HEIGHT/9.5)
         self.draw_text(str(self.score2), 96, WHITE, WIDTH/2 + 60, HEIGHT/9.5)
-        self.draw_text("WASD to move", 24, WHITE, WIDTH/11.5, HEIGHT/20)
-        self.draw_text("E to shoot", 24, WHITE, WIDTH/14, HEIGHT/9.5)
-        self.draw_text("Arrow Keys to move", 24, WHITE, WIDTH - 170, HEIGHT/20)
-        self.draw_text("/ to shoot", 24, WHITE, WIDTH - 120, HEIGHT/9.5)
+        self.draw_text("WAD to move", 24, WHITE, WIDTH/11.5, HEIGHT/20)
+        self.draw_text("E to shoot, Hold the E key to increase power", 24, WHITE, WIDTH / 5, HEIGHT/8)
+        self.draw_text("Press S to throw a snowball", 24, WHITE, WIDTH/7.5, HEIGHT/11 )
+        self.draw_text("IJL to move", 24, WHITE, WIDTH - 170, HEIGHT/20)
+        self.draw_text("U to shoot, Hold the U key to increase power", 24, WHITE, WIDTH - 280, HEIGHT/8)
+        self.draw_text("Press K to throw a snowball", 24, WHITE, WIDTH - 200, HEIGHT/11)
+        if pg.time.get_ticks() < self.kickoff_end:
+            remaining_time = (self.kickoff_end - pg.time.get_ticks()) // 1000 + 1 #divided by 1000 bc get ticks uses miliseconds
+            countdown = self.draw_text(str(remaining_time), 100, WHITE, WIDTH // 2, HEIGHT // 2)
+            self.draw_text(countdown, 48, WHITE, WIDTH/2, HEIGHT/6.5)
         pg.display.flip()
 
     def draw_text(self,text,size,color,x,y): 

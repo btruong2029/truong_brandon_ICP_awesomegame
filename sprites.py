@@ -120,6 +120,7 @@ class Player(Sprite):
         self.max_snowball_charge = 100
         self.snowball_cooldown = 15000
         self.last_snowball = -15000
+        self.spawn_pos = self.pos.copy()
 
     def throw_snowball(self):
         now = pg.time.get_ticks()
@@ -262,6 +263,10 @@ class Player(Sprite):
             ]
                             
     def update(self):
+        if pg.time.get_ticks() < self.game.kickoff_end:
+            self.vel = vec(0,0)
+            self.acc = vec(0,0)
+            return 
         if self.frozen:
             if pg.time.get_ticks() >= self.freeze_end:
                 self.frozen = False
@@ -348,6 +353,7 @@ class PlayerTwo(Sprite): #mirrors the normal player
         self.max_snowball_charge = 100
         self.snowball_cooldown = 15000
         self.last_snowball = -15000
+        self.spawn_pos = self.pos.copy()
 
     def throw_snowball(self):
         now = pg.time.get_ticks()
@@ -771,6 +777,7 @@ class Soccerball(Sprite):
             # I asked chatgpt to help me find a way to seperate the goals and it told me to use isinstance
             if isinstance(hits[0], Goalbox): #hits[0] represents which goal it hits first, so if it his goalbox1 then it will count for goalbox 1's score, and the same goes for goalbox 2
                 self.game.score2 += 1
+                self.game.reset_players()
                 for i in range(100):
                     Particle(self.game, hits[0].rect.centerx, hits[0].rect.centery)
                 self.kill()
@@ -783,6 +790,7 @@ class Soccerball(Sprite):
                 
             if isinstance(hits[0], Goalbox2):
                 self.game.score1 += 1
+                self.game.reset_players()
                 for i in range(100):
                     Particle(self.game, hits[0].rect.centerx, hits[0].rect.centery)
                 self.kill()
